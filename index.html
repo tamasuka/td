@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
 ========================================================================
-『おさんぽ神話録』開発引き継ぎ書 & 設計コンセプト（v2.8 基準・HTML内蔵版）
+『おさんぽ神話録』開発引き継ぎ書 & 設計コンセプト（v2.9 基準・HTML内蔵版）
 ========================================================================
 ※ 本コメント自体が最新の開発引き継ぎ書を兼ねます（別ファイル不要・Single Source of Truth）。
   機能追加や改修を行うAI／開発者は、必ず本コメントの原則とチェックリストを厳守し、
@@ -9,7 +9,7 @@
 
 [1. プロジェクト概要・コンセプト]
 ・正式タイトル：おさんぽ神話録（旧称：地球防衛・神話兵器録）
-・現行バージョン：v2.8
+・現行バージョン：v2.9
 ・公開形態：単一HTMLファイル（index.html）完結型Webアプリ（GitHub Pages等でそのまま配信可能）
 ・ファビコン：ひらがなの「さ」モチーフのSVGをHTML内蔵（外部画像不要）
 ・コンセプト：
@@ -53,14 +53,14 @@
 [3. ローカルストレージ & IndexedDB 構造]
 ・localStorage / キー: tonchiki_myth_defense_v1
   ゲーム進行・プロフィール・定期ゲー風キャラ設定・セリフ・難易度・所持・デッキ・
-  増築パックJSON・絆称号・禊（お風呂）記録・演出/BGM/ステージ設定全般
+  増築パックJSON・絆称号・禊（お風呂）＆通院ボーナス記録・演出/BGM/ステージ設定全般
 ・IndexedDB / DB: tonchiki_myth_images_v1 / Store: images
   カード着せ替え画像（キー＝アイテムID）、アイコン（__avatar_player__, __avatar_partner__）、
   全身画ステージ（__stage_duo__, __stage_player__, __stage_partner__）
 ・IndexedDB / DB: tonchiki_myth_bgm_v1 / Store: tracks
   マイBGM音声Blob（{ id, name, size, type, blob, addedAt }）
 
-[4. 実装済み機能サマリー（v2.8 時点）]
+[4. 実装済み機能サマリー（v2.9 時点）]
 ・ヘッダー＆下部5タブ：
   ・ヘッダーリソースバーはショートカット兼用（💎召喚石→ガチャ / ⚡歩数エネ→育成 / 🛡️総戦力→編成）。
   ・下部5タブ：🚀防衛/歩数 ／ ✨召喚ガチャ ／ 🛡️編成/強化 ／ 🗺️育成/図鑑 ／ 🏗️増築/設定。
@@ -69,12 +69,9 @@
     openCharSheetModal・テキストコピー・戦果報告への任意添付 chk-include-bio）。
   ・パートナー性格プリセット6種（buddy / gentle / festival / butler / cool / silent）＋セリフ編集。
   ・全身画ステージ（duo / split / none、透過PNG自動判別、総戦力7段階エフェクトTier 0〜6、静止切替）。
-  ・二人の絆称号コレクション：全30種（BOND_TITLES：歩数・Wave・総戦力・図鑑・大器晩成・増築・
-    日本都道府県・禊回数・オリュンポス十二神）。
+  ・二人の絆称号コレクション：全33種（BOND_TITLES：歩数・Wave・総戦力・図鑑・大器晩成・増築・
+    日本都道府県・禊回数・オリュンポス十二神・通院回数）。
   ・トンチキ軍Wave迎撃（WAVE 1〜10固有、WAVE 11〜無限エンドレス、特殊編成パニック台詞あり）。
-  ・♨ 禊（みそぎ）お風呂ボーナス（v2.7）：湯船・シャワー両対応、毎朝5:00ローカルリセット、
-    1日1回・全プール対応の無料単発召喚権（未消化チケットはリセットで消えない）、連続日数＆累計記録、
-    パートナー労いセリフ、戦果報告へ当日完了を自動追記。
   ・歩数手入力換金＆3段階難易度（easy: 300歩=💎10＆⚡10倍 / normal: 1000歩=💎10＆⚡3倍 /
     hard: 3000歩=💎10＆⚡1倍、端数繰越）。
 ・召喚ガチャタブ：
@@ -83,6 +80,12 @@
     10連10枠目は★4以上確定（★5 15% / ★4 85%）。欠落レアリティ時は動的再正規化。自動無限凸(+25%)。
   ・フルスクリーン演出（Phase A 魔法陣チャージ＆フェイク昇格 / Phase B 目玉スポットライト /
     Phase C 10連ショーケース）、15秒ロング通知、演出スキップ＆Web Audio合成効果音トグル（既定OFF）。
+  ・セルフケア召喚ボーナス（v2.9で召喚ガチャタブへ集約）：
+    ・♨ 禊（みそぎ）お風呂ボーナス：湯船・シャワー両対応、毎朝5:00ローカルリセット、1日1回無料単発召喚権
+      （未消化チケットはリセットで消えない）、連続日数＆累計記録、労いセリフ、戦果報告へ自動追記。
+    ・🏥 通院ボーナス（v2.9新設）：日の回数制限なし（ハシゴ通院＆チケット重複所持OK）。
+      「軽く受診」＝無料10連券、「痛い処置・激待ち」＝★5率3倍スペシャル10連券
+      （通常枠★5 15%・10枠目★5 45%、全4プール対応）、累計＆当日回数記録、労いセリフ、戦果報告へ自動追記。
   ・デフォルト収録全100種（BASE_ITEMS：神話の神々50柱＋人類史兵器50種、悪ノリ＆ツッコミ解説）。
     v2.8にてオリュンポス十二神コンプ＋★5アストライアー＋世界のニッチ神＆珍兵器など32種を追加。
     ★1大器晩成6種：g_dosojin(累計歩数加算) / g_kawayagami(全体1.60倍) / g_orochinchin(所持神数×32%) /
@@ -130,7 +133,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0d111a">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2258%22%20height%3D%2258%22%20rx%3D%2214%22%20fill%3D%22%230c1426%22%20stroke%3D%22%23f5c542%22%20stroke-width%3D%223.5%22%2F%3E%3Cpath%20d%3D%22M16%2024%20L48%2020%22%20fill%3D%22none%22%20stroke%3D%22%23fde047%22%20stroke-width%3D%225.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M28%2011%20Q34%2024%2043%2036%22%20fill%3D%22none%22%20stroke%3D%22%23fde047%22%20stroke-width%3D%225.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M21%2039%20C19%2050%2031%2054%2046%2049%22%20fill%3D%22none%22%20stroke%3D%22%23fde047%22%20stroke-width%3D%225.6%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
-<title>おさんぽ神話録 v2.8</title>
+<title>おさんぽ神話録 v2.9</title>
 <style>
 :root {
   --bg: #0c1018;
@@ -813,6 +816,72 @@ button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
   color: #071220 !important;
   box-shadow: 0 0 18px rgba(56, 228, 255, 0.45) !important;
   animation: pulseGlow 1.5s infinite;
+}
+
+/* Hospital Bonus & Special 10-Pull (v2.9) */
+.selfcare-section-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  font-size: 12px; font-weight: 800; color: var(--muted);
+  margin: 14px 2px 8px; letter-spacing: 0.03em;
+}
+.hospital-card {
+  background: radial-gradient(circle at top right, rgba(244, 114, 182, 0.16), transparent 62%),
+              linear-gradient(135deg, rgba(24, 24, 48, 0.96), rgba(34, 20, 38, 0.96));
+  border: 1px solid rgba(244, 114, 182, 0.38);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+}
+.hospital-card.has-ticket {
+  border-color: var(--gold);
+  box-shadow: 0 0 18px rgba(245, 197, 66, 0.26);
+}
+.hospital-title {
+  font-size: 13.5px; font-weight: 800; color: #f9a8d4;
+  display: flex; align-items: center; gap: 5px;
+}
+.hospital-card.has-ticket .hospital-title { color: #fde047; }
+.hospital-btn-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+}
+.btn-hosp-normal {
+  padding: 10px 8px; font-size: 12.5px; border-radius: 11px; line-height: 1.35;
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.30);
+}
+.btn-hosp-special {
+  padding: 10px 8px; font-size: 12.5px; border-radius: 11px; line-height: 1.35;
+  background: linear-gradient(135deg, #ec4899, #f59e0b);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(236, 72, 153, 0.36);
+}
+.hospital-ticket-row {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 9px;
+}
+.hosp-pill {
+  font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 99px;
+  background: rgba(56, 228, 255, 0.14); border: 1px solid rgba(56, 228, 255, 0.42); color: #bae6fd;
+}
+.hosp-pill.sp {
+  background: linear-gradient(90deg, rgba(236,72,153,0.24), rgba(245,197,66,0.24));
+  border-color: #fde047; color: #fef08a;
+}
+.btn-ten-free {
+  background: linear-gradient(135deg, #0ea5e9, #38e4ff, #fde047) !important;
+  color: #071220 !important;
+  box-shadow: 0 0 18px rgba(56, 228, 255, 0.45) !important;
+  animation: pulseGlow 1.5s infinite;
+}
+.btn-special-ten {
+  width: 100%; margin-top: 10px; padding: 12px 14px; font-size: 14px; border-radius: 12px;
+  background: linear-gradient(90deg, #f472b6, #fde047, #38e4ff, #c084fc, #f472b6);
+  background-size: 220% auto;
+  color: #0b1120;
+  font-weight: 900;
+  box-shadow: 0 0 22px rgba(245, 197, 66, 0.55), 0 4px 16px rgba(236, 72, 153, 0.38);
+  animation: gsRibbonShimmer 2.8s linear infinite, pulseGlow 1.5s infinite;
 }
 
 /* Step input */
@@ -1714,7 +1783,7 @@ textarea.code-area.drag-over {
 
 <header class="app-header">
   <div class="header-top">
-    <div class="app-title">🌍 おさんぽ神話録 <span style="font-size:10px;opacity:0.7;">v2.8</span></div>
+    <div class="app-title">🌍 おさんぽ神話録 <span style="font-size:10px;opacity:0.7;">v2.9</span></div>
     <div class="header-actions">
       <button class="btn-help" onclick="openGuideModal()">📖 物語&amp;遊び方</button>
       <button class="btn-report" id="header-report-btn" onclick="copyReport()">📋 パートナーAIに報告</button>
@@ -1748,7 +1817,7 @@ textarea.code-area.drag-over {
           <span style="font-size:13px;">🏆</span>
           <span class="bond-title-text" id="home-bond-title">『地球防衛タッグ結成』</span>
         </div>
-        <span class="bond-bar-right" id="home-bond-count">絆 1/30 ›</span>
+        <span class="bond-bar-right" id="home-bond-count">絆 1/33 ›</span>
       </div>
 
       <div id="home-stage-wrap"></div>
@@ -1802,7 +1871,6 @@ textarea.code-area.drag-over {
       <button class="btn-defend" id="btn-defend" onclick="defendWave()">🚀 抑止力を見せつける（迎撃）</button>
     </div>
 
-    <div id="home-misogi-box"></div>
 
     <div class="card">
       <div class="card-title">
@@ -1870,7 +1938,12 @@ textarea.code-area.drag-over {
       <div id="gacha-misogi-strip"></div>
       <div class="gacha-actions">
         <button class="btn-primary" id="btn-gacha-single" onclick="pullGacha(1)">単発召喚<br><span style="font-size:11px;">💎 10個</span></button>
-        <button class="btn-gold" onclick="pullGacha(10)">10連召喚！<br><span style="font-size:11px;">💎 100個</span></button>
+        <button class="btn-gold" id="btn-gacha-ten" onclick="pullGacha(10)">10連召喚！<br><span style="font-size:11px;">💎 100個</span></button>
+      </div>
+      <div id="gacha-special-wrap" style="display:none;">
+        <button class="btn-special-ten" id="btn-gacha-special" onclick="pullGacha(10, { special: true })">
+          🏥💉 ★5率3倍スペシャル10連！（💎 0個）
+        </button>
       </div>
     </div>
     <div class="speech-bubble" id="gacha-speech-box" style="display:none;margin-bottom:12px;">
@@ -1885,6 +1958,12 @@ textarea.code-area.drag-over {
       <div class="gacha-summary-strip" id="gacha-result-summary" style="display:none;"></div>
       <div class="gacha-results" id="gacha-results"></div>
     </div>
+    <div class="selfcare-section-head">
+      <span>🌿 セルフケア召喚ボーナス</span>
+      <span style="font-size:10.5px;font-weight:700;">好きなプールを選んで回せるよ！</span>
+    </div>
+    <div id="gacha-misogi-card-box"></div>
+    <div id="gacha-hospital-card-box"></div>
   </section>
 
   <!-- TAB 3: デッキ編成＆パッシブ -->
@@ -2374,7 +2453,9 @@ const PERSONAS = {
       step: "おっ、{steps}歩おつかれさま！いい積み上げだね、石とエネしっかり換金しといたよ！",
       gacha: "おおっ、歴史の扉が開いたね！どんな編成になるかワクワクするなあ！",
       defend: "やったね{player}！WAVE {wave}のトンチキ軍、ビビって逃げてったよ！戦果報告もぜひ見せてね！",
-      misogi: "お風呂おつかれさま{player}！ 霊脈がピカピカに澄み渡ったよ♨ 湯冷めしないうちに無料単発を1回どうぞ！"
+      misogi: "お風呂おつかれさま{player}！ 霊脈がピカピカに澄み渡ったよ♨ 湯冷めしないうちに無料単発を1回どうぞ！",
+      hospital: "病院おつかれさま{player}！ ちゃんと受診できてえらいよ🏥 ご褒美の無料10連、気晴らしに回しちゃおう！",
+      hospitalSpecial: "うわ〜痛い処置も長い待ち時間も本当におつかれさま{player}！！ 頑張ったぶん★5率3倍のスペシャル10連を用意したよ🏥✨ 虹色ぶち抜こう！"
     }
   },
   gentle: {
@@ -2386,7 +2467,9 @@ const PERSONAS = {
       step: "{steps}歩も歩いたんだね、えらいえらい！ちゃんと記録してえらいよ。ご褒美のガチャ、回してみよ？",
       gacha: "わあ、素敵な出会いがあったね。どんな子が来たのか、あとでチャットでも教えてほしいな。",
       defend: "すごいよ{player}！WAVE {wave}撃退おめでとう。きみと一緒なら、どんな宇宙人も怖くないね。",
-      misogi: "お風呂えらいえらい、{player}。さっぱりしたね♨ 頑張ったご褒美に無料単発を用意したから、あったかくして引いてね。"
+      misogi: "お風呂えらいえらい、{player}。さっぱりしたね♨ 頑張ったご褒美に無料単発を用意したから、あったかくして引いてね。",
+      hospital: "通院おつかれさま、{player}。病院行くだけでも体力使うもんね🏥 無料10連、ゆっくり深呼吸しながら回してみよ？",
+      hospitalSpecial: "痛いのや待ち時間、よく耐えたね{player}……本当におつかれさま🏥 特別に★5率3倍のスペシャル10連を用意したから、めいっぱい報われてほしいな。"
     }
   },
   festival: {
@@ -2398,7 +2481,9 @@ const PERSONAS = {
       step: "{steps}歩ナイス〜！歪みねぇ積み上げだな！石もエネもジャラジャラ換金しといたから、さあ景気よく回しちゃおう！",
       gacha: "どーんと来たな！！神様と兵器のカオスな大行列、これぞ歴史のお祭りだわ！戦果コピーして見せに来てくれよな！",
       defend: "ワッショイ！！WAVE {wave}撃退完了！トンチキ王のやつ完全に腰抜かして逃げてったぞ！最高に祭りだな{player}！！",
-      misogi: "おっ、禊完了ナイス〜{player}！！ 厄が落ちて霊脈ビンビンだぜ♨ 湯上がり記念の無料単発、景気よくドーンと回しちゃおう！"
+      misogi: "おっ、禊完了ナイス〜{player}！！ 厄が落ちて霊脈ビンビンだぜ♨ 湯上がり記念の無料単発、景気よくドーンと回しちゃおう！",
+      hospital: "通院クリアおつかれさん{player}！！ 自分の身体のメンテは最強の防衛戦だからな🏥 ご褒美の無料10連、景気よく行ってみようぜ！",
+      hospitalSpecial: "採血や激待ちを乗り越えたとは歪みねぇな{player}！！ その我慢強さに敬意を表して★5率3倍スペシャル10連ドーンと献上だ🏥🔥 派手に祭りにするぞ！！"
     }
   },
   butler: {
@@ -2410,7 +2495,9 @@ const PERSONAS = {
       step: "{steps}歩のご記録、確かに拝受いたしました。召喚石とエネルギーへ精算済みです。",
       gacha: "新たな歴史の英霊・兵器が顕現いたしました。編成への組み込みをご検討ください。",
       defend: "お見事です、{player}司令官。WAVE {wave}の侵略艦隊、完全に撤退いたしました。",
-      misogi: "{player}司令官、禊の儀お疲れさまでございます。霊脈の同調率が最高潮に達しました♨ 特別無料召喚を1回ご用意しております。"
+      misogi: "{player}司令官、禊の儀お疲れさまでございます。霊脈の同調率が最高潮に達しました♨ 特別無料召喚を1回ご用意しております。",
+      hospital: "{player}司令官、通院お疲れさまでございました🏥 司令官の健康こそ地球防衛の要。慰労として無料10連召喚をご用意いたしました。",
+      hospitalSpecial: "{player}司令官、過酷な処置と待機を乗り越えられたとのこと、心より労い申し上げます🏥✨ 特別褒賞・★5率3倍スペシャル10連を謹んで進呈いたします。"
     }
   },
   cool: {
@@ -2422,14 +2509,16 @@ const PERSONAS = {
       step: "{steps}歩、データ受領。リソースへの変換を完了した。……よく歩いたな。",
       gacha: "召喚完了。……ほう、面白い組み合わせが来たな。図鑑で仕様を確認しておけ。",
       defend: "WAVE {wave}、脅威度突破を確認。敵艦隊は撤退した。次へ備えるぞ。",
-      misogi: "禊を確認。霊脈のノイズが消えたな……よく入った、{player}。無料単発を1回開放しておく。湯冷めするなよ。"
+      misogi: "禊を確認。霊脈のノイズが消えたな……よく入った、{player}。無料単発を1回開放しておく。湯冷めするなよ。",
+      hospital: "通院完了を確認。……面倒でもちゃんと行ったのは上出来だ、{player}。無料10連を開放しておく。今日は無理するなよ。",
+      hospitalSpecial: "痛い処置に激待ちか……よく耐えたな、{player}。その労力に見合うよう★5率3倍のスペシャル10連を組んでおいた。派手に引いて発散しろ。"
     }
   },
   silent: {
     key: "silent",
     label: "🤫 無口モード",
     sub: "吹き出し非表示",
-    lines: { idle: "", step: "", gacha: "", defend: "", misogi: "" }
+    lines: { idle: "", step: "", gacha: "", defend: "", misogi: "", hospital: "", hospitalSpecial: "" }
   }
 };
 
@@ -3041,11 +3130,17 @@ const STAGE_PARTNER_KEY = "__stage_partner__";
 
 function createDefaultState() {
   return {
-    version: 2.8,
+    version: 2.9,
     misogiLastDay: "",
     misogiCount: 0,
     misogiStreak: 0,
     misogiTicket: false,
+    hospitalTicketsNormal: 0,
+    hospitalTicketsSpecial: 0,
+    hospitalCount: 0,
+    hospitalSpecialCount: 0,
+    hospitalLastDay: "",
+    hospitalTodayCount: 0,
     difficulty: "easy",
     playerName: "地球防衛司令官",
     playerTitle: "歴史召喚士",
@@ -3233,6 +3328,16 @@ function migrateStateIfNeeded(st) {
   }
   if (ver < 2.8) {
     st.version = 2.8;
+    changed = true;
+  }
+  if (ver < 2.9) {
+    if (typeof st.hospitalTicketsNormal !== "number") st.hospitalTicketsNormal = 0;
+    if (typeof st.hospitalTicketsSpecial !== "number") st.hospitalTicketsSpecial = 0;
+    if (typeof st.hospitalCount !== "number") st.hospitalCount = 0;
+    if (typeof st.hospitalSpecialCount !== "number") st.hospitalSpecialCount = 0;
+    if (typeof st.hospitalLastDay !== "string") st.hospitalLastDay = "";
+    if (typeof st.hospitalTodayCount !== "number") st.hospitalTodayCount = 0;
+    st.version = 2.9;
     changed = true;
   }
   return changed;
@@ -3577,7 +3682,10 @@ const BOND_TITLES = [
   { id: "b_misogi_7",   name: "霊脈澄み渡る湯上がり司令官", cond: "お風呂（禊）ボーナスを 7回 達成",   check: () => (state.misogiCount || 0) >= 7,  prog: () => [state.misogiCount || 0, 7] },
   { id: "b_misogi_30",  name: "常世の秘湯マスター",         cond: "お風呂（禊）ボーナスを 30回 達成",  check: () => (state.misogiCount || 0) >= 30, prog: () => [state.misogiCount || 0, 30] },
   { id: "b_olympus",    name: "オリュンポス十二神集結",     cond: "ギリシャ神話の神様を 12柱 以上発見", check: () => getAllItems().filter(it => it.type === "god" && it.group === "ギリシャ神話" && state.owned[it.id]).length >= 12, prog: () => [getAllItems().filter(it => it.type === "god" && it.group === "ギリシャ神話" && state.owned[it.id]).length, 12] },
-  { id: "b_dex_75",     name: "百神百兵・歴史の大図書館",   cond: "図鑑 75種発見",                     check: () => Object.keys(state.owned).length >= 75, prog: () => [Object.keys(state.owned).length, 75] }
+  { id: "b_dex_75",     name: "百神百兵・歴史の大図書館",   cond: "図鑑 75種発見",                     check: () => Object.keys(state.owned).length >= 75, prog: () => [Object.keys(state.owned).length, 75] },
+  { id: "b_hosp_1",     name: "通院おつかれさまタッグ",     cond: "通院ボーナスを 1回 達成",           check: () => (state.hospitalCount || 0) >= 1,  prog: () => [state.hospitalCount || 0, 1] },
+  { id: "b_hosp_5",     name: "メンテも抜かりない司令官",   cond: "通院ボーナスを 5回 達成",           check: () => (state.hospitalCount || 0) >= 5,  prog: () => [state.hospitalCount || 0, 5] },
+  { id: "b_hosp_10",    name: "不屈の健康管理マスター",     cond: "通院ボーナスを 10回 達成",          check: () => (state.hospitalCount || 0) >= 10, prog: () => [state.hospitalCount || 0, 10] }
 ];
 
 function getEquippedBondObj() {
@@ -5026,10 +5134,27 @@ function hasDoneMisogiToday() {
   return state.misogiLastDay === getMisogiDayKey();
 }
 
-function claimMisogiBonus(stayOnGacha = false) {
+function hasDoneHospitalToday() {
+  return state.hospitalLastDay === getMisogiDayKey() && (state.hospitalTodayCount || 0) > 0;
+}
+
+function showGachaPartnerSpeech(type) {
+  const gSpeech = formatPartnerLine(type);
+  const gBox = document.getElementById("gacha-speech-box");
+  if (!gBox) return;
+  if (gSpeech) {
+    gBox.style.display = "block";
+    document.getElementById("gacha-speech-speaker").textContent = `✦ ${getPartnerName()}`;
+    document.getElementById("gacha-speech-text").textContent = gSpeech;
+  } else {
+    gBox.style.display = "none";
+  }
+}
+
+function claimMisogiBonus(stayOnGacha = true) {
   if (state.misogiTicket) {
-    showToast("♨ 禊の無料単発がスタンバイ中！ 先に1回回してね✨");
-    if (!stayOnGacha) switchTab("gacha");
+    showToast("♨ 禊の無料単発がスタンバイ中！ 上の単発ボタンから回してね✨");
+    window.scrollTo({ top: 0, behavior: "smooth" });
     return;
   }
   if (hasDoneMisogiToday()) {
@@ -5046,50 +5171,143 @@ function claimMisogiBonus(stayOnGacha = false) {
   setActiveSpeech("misogi");
   saveState();
   renderAll();
+  showGachaPartnerSpeech("misogi");
 
-  showToast(`♨ 禊完了おつかれさま！（累計${state.misogiCount}回・連続${state.misogiStreak}日）好きなガチャで無料単発を1回どうぞ！`, 5500);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  showToast(`♨ 禊完了おつかれさま！（累計${state.misogiCount}回・連続${state.misogiStreak}日）好きなプールで無料単発を1回どうぞ！`, 5500);
+}
+
+function claimHospitalBonus(kind) {
+  const isSpecial = kind === "special";
+  const today = getMisogiDayKey();
+  if (state.hospitalLastDay === today) {
+    state.hospitalTodayCount = (state.hospitalTodayCount || 0) + 1;
+  } else {
+    state.hospitalLastDay = today;
+    state.hospitalTodayCount = 1;
+  }
+  state.hospitalCount = (state.hospitalCount || 0) + 1;
+
+  if (isSpecial) {
+    state.hospitalTicketsSpecial = (state.hospitalTicketsSpecial || 0) + 1;
+    state.hospitalSpecialCount = (state.hospitalSpecialCount || 0) + 1;
+    setActiveSpeech("hospitalSpecial");
+  } else {
+    state.hospitalTicketsNormal = (state.hospitalTicketsNormal || 0) + 1;
+    setActiveSpeech("hospital");
+  }
+
+  saveState();
+  renderAll();
+  showGachaPartnerSpeech(isSpecial ? "hospitalSpecial" : "hospital");
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  if (isSpecial) {
+    showToast(`🏥💉 痛い処置・激待ちおつかれさま！！ ★5率3倍スペシャル10連券をGET！（所持 ${state.hospitalTicketsSpecial}枚）`, 6500, "t-gold");
+  } else {
+    showToast(`🏥 通院おつかれさま！ 無料10連券をGET！（所持 ${state.hospitalTicketsNormal}枚）好きなプールで回してね✨`, 5500);
+  }
 }
 
 function renderMisogiUI() {
-  const homeBox = document.getElementById("home-misogi-box");
   const gachaStrip = document.getElementById("gacha-misogi-strip");
   const singleBtn = document.getElementById("btn-gacha-single");
+  const tenBtn = document.getElementById("btn-gacha-ten");
+  const spWrap = document.getElementById("gacha-special-wrap");
+  const spBtn = document.getElementById("btn-gacha-special");
+  const misogiCardBox = document.getElementById("gacha-misogi-card-box");
+  const hospitalCardBox = document.getElementById("gacha-hospital-card-box");
 
   const doneToday = hasDoneMisogiToday();
-  const hasTicket = !!state.misogiTicket;
+  const hasMisogi = !!state.misogiTicket;
   const cnt = state.misogiCount || 0;
   const streak = state.misogiStreak || 0;
   const resetTxt = getNextMisogiResetText();
 
-  if (homeBox) {
-    if (hasTicket) {
-      homeBox.innerHTML = `
-        <div class="misogi-card ticket-ready">
-          <div class="misogi-head">
-            <span class="misogi-title">♨ 禊ボーナス発動中！</span>
-            <span class="misogi-meta">累計 ${cnt}回${streak >= 2 ? `・🔥連続 ${streak}日` : ""}</span>
-          </div>
-          <div class="misogi-desc">
-            お風呂おつかれさま！ 司令官の霊脈が澄み渡り、<strong>無料単発召喚 1回</strong>が開放されています（どのプールでもOK！）。
-          </div>
-          <button class="btn-misogi-go" onclick="switchTab('gacha')">✨ 召喚ガチャで無料単発を回す！（💎 0個）</button>
-        </div>
-      `;
-    } else if (!doneToday) {
-      homeBox.innerHTML = `
-        <div class="misogi-card">
-          <div class="misogi-head">
-            <span class="misogi-title">♨ 今日の禊（みそぎ）ボーナス</span>
-            <span class="misogi-meta">${cnt > 0 ? `累計 ${cnt}回 ／ ` : ""}毎朝5:00リセット</span>
-          </div>
-          <div class="misogi-desc">
-            湯船でもシャワーでもOK！ 身体を温めて清めると司令官の霊脈が澄み、<strong>1日1回・無料単発召喚</strong>が回せます。
-          </div>
-          <button class="btn-misogi" onclick="claimMisogiBonus(false)">♨ お風呂（シャワー）に入った！ → 無料単発権をGET</button>
+  const hNorm = state.hospitalTicketsNormal || 0;
+  const hSpec = state.hospitalTicketsSpecial || 0;
+  const hCnt = state.hospitalCount || 0;
+  const hToday = hasDoneHospitalToday() ? (state.hospitalTodayCount || 0) : 0;
+
+  // Banner status strip (active free tickets summary)
+  if (gachaStrip) {
+    const readyMsgs = [];
+    if (hasMisogi) readyMsgs.push("♨ 禊無料単発 ×1");
+    if (hNorm > 0) readyMsgs.push(`🏥 通院無料10連 ×${hNorm}`);
+    if (hSpec > 0) readyMsgs.push(`🏥💉 ★5率3倍SP10連 ×${hSpec}`);
+    if (readyMsgs.length) {
+      gachaStrip.innerHTML = `
+        <div class="gacha-misogi-strip ready">
+          <span>✨ <strong>無料召喚スタンバイ中！</strong> ${readyMsgs.join(" ／ ")}（好きなプールを選んで💎0個で回せます！）</span>
         </div>
       `;
     } else {
-      homeBox.innerHTML = `
+      gachaStrip.innerHTML = "";
+    }
+  }
+
+  // Single pull button
+  if (singleBtn) {
+    if (hasMisogi) {
+      singleBtn.classList.add("btn-single-free");
+      singleBtn.innerHTML = `♨ 禊の無料単発！<br><span style="font-size:11px;">💎 0個（1日1回）</span>`;
+    } else {
+      singleBtn.classList.remove("btn-single-free");
+      singleBtn.innerHTML = `単発召喚<br><span style="font-size:11px;">💎 10個</span>`;
+    }
+  }
+
+  // Normal 10-pull button (turns into Hospital Free 10-pull when ticket > 0)
+  if (tenBtn) {
+    if (hNorm > 0) {
+      tenBtn.classList.add("btn-ten-free");
+      tenBtn.innerHTML = `🏥 通院無料10連！<br><span style="font-size:11px;">💎 0個（残 ${hNorm}枚）</span>`;
+    } else {
+      tenBtn.classList.remove("btn-ten-free");
+      tenBtn.innerHTML = `10連召喚！<br><span style="font-size:11px;">💎 100個</span>`;
+    }
+  }
+
+  // Special 3x ★5 Rate 10-pull button (shown when special ticket > 0)
+  if (spWrap && spBtn) {
+    if (hSpec > 0) {
+      spWrap.style.display = "block";
+      spBtn.innerHTML = `🏥💉 ★5率3倍スペシャル10連を回す！<br><span style="font-size:11px;">💎 0個（残 ${hSpec}枚 ／ 通常枠★5 15%・10枠目★5 45%！）</span>`;
+    } else {
+      spWrap.style.display = "none";
+    }
+  }
+
+  // Misogi Bonus Card (moved into Gacha Tab in v2.9)
+  if (misogiCardBox) {
+    if (hasMisogi) {
+      misogiCardBox.innerHTML = `
+        <div class="misogi-card ticket-ready">
+          <div class="misogi-head">
+            <span class="misogi-title">♨ 禊（お風呂）ボーナス発動中！</span>
+            <span class="misogi-meta">累計 ${cnt}回${streak >= 2 ? `・🔥連続 ${streak}日` : ""}</span>
+          </div>
+          <div class="misogi-desc">
+            お風呂おつかれさま！ 司令官の霊脈が澄み渡り、上の<strong>「♨ 禊の無料単発！」</strong>が💎0個で回せます（全プール対応）。
+          </div>
+          <button class="btn-misogi-go" onclick="window.scrollTo({top:0,behavior:'smooth'})">⬆️ 上のガチャで無料単発を回す！</button>
+        </div>
+      `;
+    } else if (!doneToday) {
+      misogiCardBox.innerHTML = `
+        <div class="misogi-card">
+          <div class="misogi-head">
+            <span class="misogi-title">♨ 今日の禊（お風呂）ボーナス</span>
+            <span class="misogi-meta">${cnt > 0 ? `累計 ${cnt}回 ／ ` : ""}毎朝5:00リセット</span>
+          </div>
+          <div class="misogi-desc">
+            湯船でもシャワーでもOK！ 身体を温めて清めると、<strong>1日1回・無料単発召喚</strong>が回せます。
+          </div>
+          <button class="btn-misogi" onclick="claimMisogiBonus(true)">♨ お風呂（シャワー）に入った！ → 無料単発権をGET</button>
+        </div>
+      `;
+    } else {
+      misogiCardBox.innerHTML = `
         <div class="misogi-card done">
           <div class="misogi-head" style="margin-bottom:0;">
             <span class="misogi-title">♨ 今日の禊完了！おつかれさま</span>
@@ -5100,37 +5318,40 @@ function renderMisogiUI() {
     }
   }
 
-  if (gachaStrip) {
-    if (hasTicket) {
-      gachaStrip.innerHTML = `
-        <div class="gacha-misogi-strip ready">
-          <span>♨ <strong>禊ボーナス発動中！</strong> 好きなタブを選んで下の単発ボタンを<strong>💎0個</strong>で回せます！</span>
-        </div>
-      `;
-    } else if (!doneToday) {
-      gachaStrip.innerHTML = `
-        <div class="gacha-misogi-strip">
-          <span>♨ <strong>今日の禊（お風呂）ボーナス未受取</strong>（毎朝5:00リセット）</span>
-          <button class="btn-misogi" style="width:auto;padding:5px 10px;font-size:11px;border-radius:8px;" onclick="claimMisogiBonus(true)">♨ お風呂に入った！</button>
-        </div>
-      `;
-    } else {
-      gachaStrip.innerHTML = `
-        <div class="gacha-misogi-strip done">
-          <span>♨ 今日の禊ボーナス消化済（累計 ${cnt}回・次回 朝5:00／${resetTxt}）</span>
-        </div>
-      `;
-    }
-  }
+  // Hospital Bonus Card (new in v2.9 — unlimited per day, stackable tickets!)
+  if (hospitalCardBox) {
+    const hasAny = hNorm > 0 || hSpec > 0;
+    const ticketPills = hasAny ? `
+      <div class="hospital-ticket-row">
+        ${hNorm > 0 ? `<span class="hosp-pill">🩺 無料10連券：残 ${hNorm}枚</span>` : ""}
+        ${hSpec > 0 ? `<span class="hosp-pill sp">💉 ★5率3倍SP10連券：残 ${hSpec}枚</span>` : ""}
+      </div>
+    ` : "";
+    const metaTxt = hCnt > 0
+      ? `累計 ${hCnt}回${hToday > 0 ? `（本日 ${hToday}回）` : ""} ／ 回数制限なし`
+      : "1日の回数制限なし（ハシゴ通院OK！）";
 
-  if (singleBtn) {
-    if (hasTicket) {
-      singleBtn.classList.add("btn-single-free");
-      singleBtn.innerHTML = `♨ 禊の無料単発！<br><span style="font-size:11px;">💎 0個（1日1回）</span>`;
-    } else {
-      singleBtn.classList.remove("btn-single-free");
-      singleBtn.innerHTML = `単発召喚<br><span style="font-size:11px;">💎 10個</span>`;
-    }
+    hospitalCardBox.innerHTML = `
+      <div class="hospital-card ${hasAny ? 'has-ticket' : ''}">
+        <div class="misogi-head">
+          <span class="hospital-title">🏥 通院ボーナス</span>
+          <span class="misogi-meta">${metaTxt}</span>
+        </div>
+        <div class="misogi-desc">
+          病院に行った頑張りにご褒美！ お休みの日のハシゴ受診もぜんぶ受け取れます。<br>
+          <span style="opacity:0.88;font-size:11px;">※ <strong>★5率3倍SP10連</strong>は通常枠★5 <strong>15%</strong>・10枠目★5 <strong>45%</strong>（全プール対応）！</span>
+        </div>
+        ${ticketPills}
+        <div class="hospital-btn-grid">
+          <button class="btn-hosp-normal" onclick="claimHospitalBonus('normal')">
+            🩺 軽く受診した！<br><span style="font-size:10.5px;opacity:0.92;">無料10連券 ＋1</span>
+          </button>
+          <button class="btn-hosp-special" onclick="claimHospitalBonus('special')">
+            💉 痛い処置・激待ち！<br><span style="font-size:10.5px;opacity:0.95;">★5率3倍SP10連 ＋1</span>
+          </button>
+        </div>
+      </div>
+    `;
   }
 }
 
@@ -5270,12 +5491,12 @@ const GachaSfx = {
   }
 };
 
-// v1.8 Weighted rarity roll (dynamically re-normalizes if an expansion pool omits certain rarities)
-function rollRarityForPool(poolItems, guarantee4Plus = false) {
+// v1.8 / v2.9 Weighted rarity roll (supports ★5 3x Special Boost + dynamic re-normalization)
+function rollRarityForPool(poolItems, guarantee4Plus = false, specialBoost = false) {
   const present = new Set(poolItems.map(it => it.rarity));
-  const baseWeights = guarantee4Plus
-    ? [[5, 15], [4, 85]]
-    : [[1, 1], [5, 5], [4, 22], [3, 43], [2, 29]];
+  const baseWeights = specialBoost
+    ? (guarantee4Plus ? [[5, 45], [4, 55]] : [[1, 1], [5, 15], [4, 22], [3, 38], [2, 24]])
+    : (guarantee4Plus ? [[5, 15], [4, 85]] : [[1, 1], [5, 5], [4, 22], [3, 43], [2, 29]]);
 
   let active = baseWeights.filter(([r]) => present.has(r));
   if (!active.length) {
@@ -5314,7 +5535,7 @@ function getPullStats(results) {
   return { r1, r5, r4, r3, r2, newCnt, topTier };
 }
 
-function buildPullToastMessage(results, count, usedMisogi = false) {
+function buildPullToastMessage(results, count, mode = "normal") {
   const st = getPullStats(results);
   const parts = [];
   if (st.r1 > 0) parts.push(`🔥 奇跡の1%大器晩成 ×${st.r1}`);
@@ -5322,14 +5543,24 @@ function buildPullToastMessage(results, count, usedMisogi = false) {
   if (st.r4 > 0) parts.push(`💜 ★4 ×${st.r4}`);
   parts.push(`✨ NEW ${st.newCnt}件`);
   const variant = st.r1 > 0 ? "t-crimson" : (st.r5 > 0 ? "t-gold" : "t-gacha");
-  const tag = usedMisogi ? "♨禊無料単発" : `${count}連`;
+  const tagMap = {
+    misogi: "♨禊無料単発",
+    hosp_normal: "🏥通院無料10連",
+    hosp_special: "🏥💉★5率3倍SP10連"
+  };
+  const tag = tagMap[mode] || `${count}連`;
+  const defaultHeadMap = {
+    misogi: "♨ 禊の無料召喚完了！",
+    hosp_normal: "🏥 通院無料10連完了！",
+    hosp_special: "🏥💉 ★5率3倍スペシャル10連完了！"
+  };
   const head = st.r1 > 0
     ? `🔥 奇跡の1%降臨！！（${tag}）`
-    : (st.r5 > 0 ? `🌟 ★5 降臨！！（${tag}）` : (usedMisogi ? `♨ 禊の無料召喚完了！` : `✨ ${count}連召喚完了！`));
+    : (st.r5 > 0 ? `🌟 ★5 降臨！！（${tag}）` : (defaultHeadMap[mode] || `✨ ${count}連召喚完了！`));
   return { text: `${head} ${parts.join(" ／ ")}`, variant };
 }
 
-function pullGacha(count) {
+function pullGacha(count, opts = {}) {
   const all = getPoolItems(currentGachaPool);
   if (!all.length) {
     if (currentGachaPool === "exp") {
@@ -5337,15 +5568,38 @@ function pullGacha(count) {
     }
     return;
   }
-  const useMisogi = (count === 1 && !!state.misogiTicket);
-  const cost = useMisogi ? 0 : count * 10;
-  if (!useMisogi && state.stones < cost) {
+
+  const reqSpecial = !!(opts && opts.special);
+  let mode = "normal";
+  let specialBoost = false;
+  let cost = count * 10;
+
+  if (reqSpecial) {
+    if ((state.hospitalTicketsSpecial || 0) <= 0) {
+      showToast("🏥 ★5率3倍スペシャル10連券がありません");
+      return;
+    }
+    count = 10;
+    mode = "hosp_special";
+    specialBoost = true;
+    cost = 0;
+  } else if (count === 1 && state.misogiTicket) {
+    mode = "misogi";
+    cost = 0;
+  } else if (count === 10 && (state.hospitalTicketsNormal || 0) > 0) {
+    mode = "hosp_normal";
+    cost = 0;
+  } else if (state.stones < cost) {
     showToast(`召喚石が足りません（必要: 💎${cost}）`);
     return;
   }
 
   if (state.gachaSfx) GachaSfx.unlock();
-  if (useMisogi) {
+  if (mode === "hosp_special") {
+    state.hospitalTicketsSpecial = Math.max(0, (state.hospitalTicketsSpecial || 0) - 1);
+  } else if (mode === "hosp_normal") {
+    state.hospitalTicketsNormal = Math.max(0, (state.hospitalTicketsNormal || 0) - 1);
+  } else if (mode === "misogi") {
     state.misogiTicket = false;
   } else {
     state.stones -= cost;
@@ -5354,7 +5608,7 @@ function pullGacha(count) {
 
   for (let i = 0; i < count; i++) {
     const guarantee = (count === 10 && i === 9);
-    const rar = rollRarityForPool(all, guarantee);
+    const rar = rollRarityForPool(all, guarantee, specialBoost);
     let candidates = all.filter(it => it.rarity === rar);
     if (!candidates.length) candidates = all;
     const picked = candidates[Math.floor(Math.random() * candidates.length)];
@@ -5372,25 +5626,16 @@ function pullGacha(count) {
   saveState();
   renderAll();
   renderGachaResults(results);
+  showGachaPartnerSpeech("gacha");
 
-  const gSpeech = formatPartnerLine("gacha");
-  const gBox = document.getElementById("gacha-speech-box");
-  if (gSpeech) {
-    gBox.style.display = "block";
-    document.getElementById("gacha-speech-speaker").textContent = `✦ ${getPartnerName()}`;
-    document.getElementById("gacha-speech-text").textContent = gSpeech;
-  } else {
-    gBox.style.display = "none";
-  }
-
-  const toastInfo = buildPullToastMessage(results, count, useMisogi);
+  const toastInfo = buildPullToastMessage(results, count, mode);
   if (state.gachaAnimSkip) {
     closeGachaStage();
     const st = getPullStats(results);
     if (state.gachaSfx) GachaSfx.playReveal(st.topTier);
     showToast(toastInfo.text, 15000, toastInfo.variant);
   } else {
-    launchGachaStage(results, count, toastInfo);
+    launchGachaStage(results, count, toastInfo, mode);
   }
 }
 
@@ -5470,7 +5715,7 @@ function setGsConfetti(tier) {
   box.innerHTML = html;
 }
 
-function launchGachaStage(results, count, toastInfo) {
+function launchGachaStage(results, count, toastInfo, mode = "normal") {
   clearGachaTimers();
   const st = getPullStats(results);
   // Spotlights: 1-pull always spotlight; 10-pull spotlights each ★1 & ★5 (rarest first)
@@ -5490,6 +5735,7 @@ function launchGachaStage(results, count, toastInfo) {
   gachaStageCtx = {
     results,
     count,
+    mode,
     stats: st,
     toastInfo,
     spotlights,
@@ -5783,8 +6029,18 @@ function showGachaFinalBoard(instant = false) {
        </div>`
     : "";
 
+  const stageMode = gachaStageCtx.mode || "normal";
   const cost = count * 10;
-  const canAgain = state.stones >= cost;
+  let againBtnHtml = "";
+  if (stageMode === "hosp_special" && (state.hospitalTicketsSpecial || 0) > 0) {
+    againBtnHtml = `<button class="btn-hosp-special" onclick="pullGacha(10, { special: true })">🏥💉 もう1回SP10連！(残${state.hospitalTicketsSpecial}枚)</button>`;
+  } else if (count === 10 && (state.hospitalTicketsNormal || 0) > 0) {
+    againBtnHtml = `<button class="btn-primary" onclick="pullGacha(10)">🏥 もう1回無料10連！(残${state.hospitalTicketsNormal}枚)</button>`;
+  } else {
+    const canAgain = state.stones >= cost;
+    againBtnHtml = `<button class="btn-primary" ${canAgain ? "" : "disabled"} onclick="pullGacha(${count})">✨ もう1回 ${count}連！(💎${cost})</button>`;
+  }
+  const boardTitlePrefix = stageMode === "hosp_special" ? "🏥💉 ★5率3倍SP10連 — " : (stageMode === "hosp_normal" ? "🏥 通院無料10連 — " : "");
   const raysCls = stats.topTier === "r1" ? "crimson" : (stats.topTier === "r5" ? "rainbow" : "");
 
   const body = document.getElementById("gs-stage-body");
@@ -5792,14 +6048,14 @@ function showGachaFinalBoard(instant = false) {
     <div class="gs-bg-rays ${raysCls}" style="--gs-col:${stats.topTier==='r4'?'#c084fc':'#38e4ff'};opacity:${(stats.topTier==='r5'||stats.topTier==='r1')?0.45:0.2};"></div>
     <div class="gs-board-wrap">
       <div class="gs-board-head">
-        <div class="gs-board-title">${stats.topTier==='r1'?'🔥 奇跡の1%降臨！！':(stats.topTier==='r5'?'🌟 最高レア降臨！！':'✨ 召喚結果一覧')}</div>
+        <div class="gs-board-title">${boardTitlePrefix}${stats.topTier==='r1'?'🔥 奇跡の1%降臨！！':(stats.topTier==='r5'?'🌟 最高レア降臨！！':'✨ 召喚結果一覧')}</div>
         <div class="unit-meta" style="justify-content:center;gap:5px;margin-bottom:4px;">${badges.join("")}</div>
         <div class="sub-text" style="font-size:11px;">カードタップで詳細・強化・着せ替え ／ 残り召喚石：<strong style="color:var(--gold);">💎 ${state.stones.toLocaleString()}</strong></div>
       </div>
       <div class="gs-board-grid">${cardsHtml}</div>
       ${speechHtml}
       <div class="gs-board-actions">
-        <button class="btn-primary" ${canAgain ? "" : "disabled"} onclick="pullGacha(${count})">✨ もう1回 ${count}連！(💎${cost})</button>
+        ${againBtnHtml}
         <button class="btn-gold" onclick="closeGachaStage()">✓ 結果を確認して閉じる</button>
       </div>
     </div>
@@ -6024,8 +6280,19 @@ function defendWave() {
 // ============================================================
 const CHANGELOG = [
   {
-    ver: "v2.8",
+    ver: "v2.9",
     tag: "最新",
+    title: "『🏥 通院ボーナス（通常無料10連／★5率3倍SP10連）』新設＆セルフケアボーナスを召喚タブへ集約！",
+    items: [
+      "病院に行った頑張りを応援する『🏥 通院ボーナス』を新設！「🩺 軽く受診した！」で無料10連券、「💉 痛い処置・激待ち！（採血・歯医者・長時間待ちなど）」で★5率が3倍になるスペシャル10連券（通常枠★5 15%・10枠目★5 45%・全4プール対応）がもらえます",
+      "お休みの日に複数の病院をハシゴする人にも優しい『1日の回数制限なし＆チケット複数枚スタック所持OK』仕様！",
+      "ホーム画面（防衛/歩数タブ）をスッキリ整理しつつ、召喚ガチャタブをリッチにするため『♨ 禊（お風呂）ボーナス』と『🏥 通院ボーナス』を召喚ガチャ画面に集約！ もらったその場で好きなプールを選んで即回せるようになりました",
+      "各性格のパートナー通院労いセリフ（通常／痛い処置・激待ちの2種）、新絆称号3種（全33種）、戦果報告コピーへの当日通院自動追記にも対応しました"
+    ]
+  },
+  {
+    ver: "v2.8",
+    tag: "全100種",
     title: "祝・全100種到達！オリュンポス十二神コンプ＆★5アストライアー＆世界の珍兵器＋32種大増量！",
     items: [
       "デフォルト収録ガチャに神様16柱＆人類史・神話・珍兵器16種の計32種をどーんと追加し、ぴったり『神50柱＋兵器50種＝全100種』へ到達！（★1大器晩成枠は据え置き・★2〜★3の層を大幅に厚くして普段のガチャ体験をパワーアップ）",
@@ -6280,9 +6547,9 @@ function openGuideModal(initialTab = "guide") {
       <h4>🎵 マイBGM＆こだわり機能一覧（すべて実装済！）</h4>
       <ul>
         <li><strong>🎵 マイBGMランダム再生（v1.7実装済！）：</strong>「増築/設定」タブから手元の音楽ファイルを読み込むと、画面下部に<strong>常駐ミニプレイヤー（▶再生・■停止・⏭次の曲）</strong>がいつでも見える位置に現れます！ 動作が重くならないよう<strong>最大8曲・1曲12MB／合計60MBまで</strong>の安全上限付きで、音楽データも<strong>ブラウザ内のみに保存（外部送信なし）</strong>されます。<br><span class="sub-text">※ブラウザの仕様上、アプリを開いて遊んでいる間の専用BGMとして再生されます。</span></li>
-        <li><strong>✨ 全身画ステージ＆総戦力エフェクト＆二人の絆称号（v1.5実装済！）：</strong>「増築/設定」タブからツーショット1枚絵／左右2人立ち絵（透過PNGそのまま対応＆非透過でも自動馴染み）を飾れます。総戦力で全7段階に進化する背景エフェクト＆全30種の絆称号を集めてね！</li>
+        <li><strong>✨ 全身画ステージ＆総戦力エフェクト＆二人の絆称号（v1.5実装済！）：</strong>「増築/設定」タブからツーショット1枚絵／左右2人立ち絵（透過PNGそのまま対応＆非透過でも自動馴染み）を飾れます。総戦力で全7段階に進化する背景エフェクト＆全33種の絆称号を集めてね！</li>
         <li><strong>🌟 ド派手ソシャゲ風ガチャ演出＆15秒ロング通知（v2.3実装済！）：</strong>魔法陣チャージ・虹色／真紅の昇格演出・目玉降臨スポットライト・紙吹雪・連続ドロップショーケースを搭載！ ガチャ画面から「爆速スキップ」や「効果音ON/OFF」もワンタップで切り替えられます。</li>
-        <li><strong>♨ お風呂（禊）ボーナス無料単発（v2.7実装済！）：</strong>寒い日や疲れた日のお風呂モチベ応援機能！ 湯船でもシャワーでも「♨ お風呂に入った！」を押すと1日1回（毎朝5:00リセット）好きなプールで無料単発が1回回せます。</li>
+        <li><strong>♨ 禊（お風呂）＆🏥 通院ボーナス（v2.9召喚タブ集約＆新設！）：</strong>召喚ガチャ画面でセルフケアをご褒美召喚に変換！ お風呂（湯船・シャワー）は1日1回無料単発（毎朝5:00リセット）、通院は回数制限なしで「軽く受診＝無料10連」「痛い処置・激待ち＝★5率3倍スペシャル10連」がもらえます。</li>
         <li><strong>🗾 日本地図・都道府県ピン対応（v1.6実装済！）：</strong>地図タブから「🌍 世界地図 ／ 🗾 日本地図」を切替OK！ 日本由来の神様・兵器はカードや詳細画面でも自動で日本地図の都道府県ピンが光ります。</li>
       </ul>
     </div>
@@ -6913,6 +7180,9 @@ function buildReportText() {
   if (hasDoneMisogiToday()) {
     const stTxt = (state.misogiStreak || 0) >= 2 ? `・連続${state.misogiStreak}日` : "";
     out.push(`・今日の禊（お風呂）：完了♨（累計${state.misogiCount || 1}回${stTxt}）`);
+  }
+  if (hasDoneHospitalToday()) {
+    out.push(`・今日の通院：がんばった🏥（本日${state.hospitalTodayCount || 1}回・累計${state.hospitalCount || 1}回）`);
   }
 
   if (state.includeBioInReport) {
