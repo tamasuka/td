@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
 ========================================================================
-『おさんぽ神話録』開発引き継ぎ書 & 設計コンセプト（v2.9 基準・HTML内蔵版）
+『おさんぽ神話録』開発引き継ぎ書 & 設計コンセプト（v3.0 基準・HTML内蔵版）
 ========================================================================
 ※ 本コメント自体が最新の開発引き継ぎ書を兼ねます（別ファイル不要・Single Source of Truth）。
   機能追加や改修を行うAI／開発者は、必ず本コメントの原則とチェックリストを厳守し、
@@ -9,7 +9,7 @@
 
 [1. プロジェクト概要・コンセプト]
 ・正式タイトル：おさんぽ神話録（旧称：地球防衛・神話兵器録）
-・現行バージョン：v2.9
+・現行バージョン：v3.0
 ・公開形態：単一HTMLファイル（index.html）完結型Webアプリ（GitHub Pages等でそのまま配信可能）
 ・ファビコン：ひらがなの「さ」モチーフのSVGをHTML内蔵（外部画像不要）
 ・コンセプト：
@@ -60,7 +60,7 @@
 ・IndexedDB / DB: tonchiki_myth_bgm_v1 / Store: tracks
   マイBGM音声Blob（{ id, name, size, type, blob, addedAt }）
 
-[4. 実装済み機能サマリー（v2.9 時点）]
+[4. 実装済み機能サマリー（v3.0 時点）]
 ・ヘッダー＆下部5タブ：
   ・ヘッダーリソースバーはショートカット兼用（💎召喚石→ガチャ / ⚡歩数エネ→育成 / 🛡️総戦力→編成）。
   ・下部5タブ：🚀防衛/歩数 ／ ✨召喚ガチャ ／ 🛡️編成/強化 ／ 🗺️育成/図鑑 ／ 🏗️増築/設定。
@@ -86,11 +86,13 @@
     ・🏥 通院ボーナス（v2.9新設）：日の回数制限なし（ハシゴ通院＆チケット重複所持OK）。
       「軽く受診」＝無料10連券、「痛い処置・激待ち」＝★5率3倍スペシャル10連券
       （通常枠★5 15%・10枠目★5 45%、全4プール対応）、累計＆当日回数記録、労いセリフ、戦果報告へ自動追記。
-  ・デフォルト収録全100種（BASE_ITEMS：神話の神々50柱＋人類史兵器50種、悪ノリ＆ツッコミ解説）。
-    v2.8にてオリュンポス十二神コンプ＋★5アストライアー＋世界のニッチ神＆珍兵器など32種を追加。
-    ★1大器晩成6種：g_dosojin(累計歩数加算) / g_kawayagami(全体1.60倍) / g_orochinchin(所持神数×32%) /
-    w_obsidian(所持兵器数×30%) / w_panjandrum(ペア3.80倍) / w_healthgear(図鑑全発見数×18%)。
-    隠しペア効果：g_orochinchin × w_healthgear で「禁断の煩悩シナジー ×1.19」。
+  ・デフォルト収録全101種（BASE_ITEMS：神話の神々50柱＋人類史兵器51種、悪ノリ＆ツッコミ解説）。
+    v3.0にて★1大器晩成兵器『四谷の流しそうめん』追加＆道祖神スキルを対数（log10）乗算へ調整。
+    ★1大器晩成7種：g_dosojin(累計歩数log10乗算) / g_kawayagami(全体1.60倍) / g_orochinchin(所持神数×32%) /
+    w_obsidian(所持兵器数×30%) / w_panjandrum(ペア3.80倍) / w_healthgear(図鑑全発見数×18%) /
+    w_yotsuya_somen(絆称号解放数×52%)。
+    隠しペア効果：g_orochinchin × w_healthgear で「禁断の煩悩シナジー ×1.19」、
+    g_kawayagami × w_yotsuya_somen で「禁断の納涼（尿涼）シナジー ×1.21」。
 ・編成/強化タブ：
   ・5枠ペア編成（ペア共鳴×1.25 / 地元シナジー×1.15 / 最強自動編成 / 枠内から直接強化ボタン）。
   ・ムダゼロ・パッシブ還元（図鑑所持数×+4% / 同一group 2種以上で種数×+5% / 控え合計Lv×+0.1%）。
@@ -113,7 +115,7 @@
            group, region("国または広域（詳細地名）"), lat(-90〜90), lon(-180〜180), lore(100〜140字)
   baseAtk基準: ★5(176〜198) / ★4(106〜120) / ★3(66〜82) / ★2(40〜46) /
                ★1大器晩成専用(3〜4＋lateBloomer:true, awakeSkill, awakeTitle, awakeDesc)
-  awakeSkill一覧: step_atk / god_count_mult / weapon_count_mult / all_dex_mult /
+  awakeSkill一覧: step_atk / god_count_mult / weapon_count_mult / all_dex_mult / bond_count_mult /
                   pair_boost(兵器専用) / team_mult(神様専用)
 
 [6. 今後の改修・バージョンアップ時のチェックリスト]
@@ -133,7 +135,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0d111a">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2258%22%20height%3D%2258%22%20rx%3D%2214%22%20fill%3D%22%230c1426%22%20stroke%3D%22%23f5c542%22%20stroke-width%3D%223.5%22%2F%3E%3Cpath%20d%3D%22M16%2024%20L48%2020%22%20fill%3D%22none%22%20stroke%3D%22%23fde047%22%20stroke-width%3D%225.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M28%2011%20Q34%2024%2043%2036%22%20fill%3D%22none%22%20stroke%3D%22%23fde047%22%20stroke-width%3D%225.6%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M21%2039%20C19%2050%2031%2054%2046%2049%22%20fill%3D%22none%22%20stroke%3D%22%23fde047%22%20stroke-width%3D%225.6%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
-<title>おさんぽ神話録 v2.9</title>
+<title>おさんぽ神話録 v3.0</title>
 <style>
 :root {
   --bg: #0c1018;
@@ -1783,7 +1785,7 @@ textarea.code-area.drag-over {
 
 <header class="app-header">
   <div class="header-top">
-    <div class="app-title">🌍 おさんぽ神話録 <span style="font-size:10px;opacity:0.7;">v2.9</span></div>
+    <div class="app-title">🌍 おさんぽ神話録 <span style="font-size:10px;opacity:0.7;">v3.0</span></div>
     <div class="header-actions">
       <button class="btn-help" onclick="openGuideModal()">📖 物語&amp;遊び方</button>
       <button class="btn-report" id="header-report-btn" onclick="copyReport()">📋 パートナーAIに報告</button>
@@ -2000,7 +2002,7 @@ textarea.code-area.drag-over {
     <div class="card">
       <div class="card-title">
         <span id="map-card-title">🗺️ 世界制覇マップ</span>
-        <span class="sub-text" id="map-progress">発見: 0 / 100 (0%)</span>
+        <span class="sub-text" id="map-progress">発見: 0 / 101 (0%)</span>
       </div>
       <div class="map-mode-row">
         <button class="map-mode-btn active" id="btn-map-world" onclick="setMapView('world')">🌍 世界地図</button>
@@ -2635,7 +2637,7 @@ const BASE_ITEMS = [
   {
     id: "g_dosojin", type: "god", name: "名もなき道祖神", rarity: 1, baseAtk: 4, lateBloomer: true,
     awakeSkill: "step_atk", awakeTitle: "果てなき旅路の絶対値",
-    awakeDesc: "【Lv.10覚醒】累計歩数 × 1.0 をそのままこの神のATKに加算！（歩けば歩くほど全★5主神を抜き去る）",
+    awakeDesc: "【Lv.10覚醒】累計歩数の対数（log10）に応じて乗算火力が上昇！（1万歩で×12.2倍・100万歩で×17.8倍！歩くほど緩やかにどこまでも伸び続ける）",
     group: "日本神話", region: "日本（路傍の辻）", lat: 36.14, lon: 139.38,
     lore: "村境や辻に黙って立つ石の境界神。悪霊や疫病をバウンダリーでせき止め、旅人の足腰を見守り続けてきた。普段はただの素朴な石像だが、積み上げた歩数という「誤魔化しの効かない絶対値」を誰よりも正しく評価し、覚醒した瞬間すべての主神を抜き去る。"
   },
@@ -3065,6 +3067,15 @@ const BASE_ITEMS = [
     id: "w_chariot", type: "weapon", name: "チャリオット（二輪戦車）", rarity: 2, baseAtk: 46,
     group: "古代兵器", region: "エジプト（メンフィス）", lat: 30.04, lon: 31.24,
     lore: "馬2頭に引かせた超軽量二輪馬車に御者と弓兵が乗り込み、砂煙を巻き上げて戦場を駆け抜ける古代中東の花形ハイテク兵器。カデシュの戦いでは数千両が激突するド迫力レースを繰り広げたが、サスペンション皆無ゆえに石ころやぬかるみを踏むとあっさり車輪が折れて全員すっ転ぶデリケートさも併せ持つ。"
+  },
+
+  // ---- WEAPONS v3.0 追加（1種：★1大器晩成・伝説のサブカル怪異枠） ----
+  {
+    id: "w_yotsuya_somen", type: "weapon", name: "四谷の流しそうめん", rarity: 1, baseAtk: 3, lateBloomer: true,
+    awakeSkill: "bond_count_mult", awakeTitle: "納涼（尿涼）の聖水循環",
+    awakeDesc: "【Lv.10覚醒】解放している二人の絆称号の数 × 52% をこの武器の乗算火力に加算！（濃密な絆と聖水の奔流が宇宙の常識を洗い流す）",
+    group: "現代兵器", region: "日本（東京・四谷）", lat: 35.69, lon: 139.72,
+    lore: "四谷の某地下ライブハウスにて、地下アイドルが雨樋（あまどい）状の特製レーンに跨り、渾身の『納涼（尿涼）聖水流しそうめん』を敢行したという伝説のサブカル怪異を兵器化。竹ではなく雨樋という生々しい構造美と、熱狂的な現場グルーヴが生んだ禁忌の冷麺システムである。なぜか厠神と並べて編成すると異様な共鳴を起こし、Lv.10覚醒で解放済みの絆称号をすべて吸い上げて敵艦隊の理性と衛生観念を一撃で洗い流す。"
   }
 ];
 
@@ -3130,7 +3141,7 @@ const STAGE_PARTNER_KEY = "__stage_partner__";
 
 function createDefaultState() {
   return {
-    version: 2.9,
+    version: 3.0,
     misogiLastDay: "",
     misogiCount: 0,
     misogiStreak: 0,
@@ -3338,6 +3349,10 @@ function migrateStateIfNeeded(st) {
     if (typeof st.hospitalLastDay !== "string") st.hospitalLastDay = "";
     if (typeof st.hospitalTodayCount !== "number") st.hospitalTodayCount = 0;
     st.version = 2.9;
+    changed = true;
+  }
+  if (ver < 3.0) {
+    st.version = 3.0;
     changed = true;
   }
   return changed;
@@ -4436,7 +4451,8 @@ function getUnitAtk(item) {
 
   if (item.lateBloomer && lv >= 10) {
     if (item.awakeSkill === "step_atk") {
-      atk += Math.round(state.totalSteps * 1.0 * dupMult) + 450;
+      const stepLog = Math.log10(Math.max(1, state.totalSteps || 0));
+      atk = (atk + 280) * (1 + stepLog * 2.8);
     } else if (item.awakeSkill === "weapon_count_mult") {
       const wCount = getOwnedWeaponCount();
       atk = (atk + 280) * (1 + wCount * 0.30);
@@ -4446,6 +4462,9 @@ function getUnitAtk(item) {
     } else if (item.awakeSkill === "all_dex_mult") {
       const allCount = Object.keys(state.owned).length;
       atk = (atk + 240) * (1 + allCount * 0.18);
+    } else if (item.awakeSkill === "bond_count_mult") {
+      const bCount = (state.unlockedBonds || []).length;
+      atk = (atk + 280) * (1 + bCount * 0.52);
     } else if (item.awakeSkill === "team_mult" || item.awakeSkill === "pair_boost") {
       atk += 240 * dupMult;
     }
@@ -4531,6 +4550,10 @@ function getSlotPower(slot) {
     if (g.id === "g_orochinchin" && w.id === "w_healthgear") {
       total *= 1.19;
       tags.push("🔞 禁断の煩悩シナジー ×1.19");
+    }
+    if (g.id === "g_kawayagami" && w.id === "w_yotsuya_somen") {
+      total *= 1.21;
+      tags.push("🌊 禁断の納涼（尿涼）シナジー ×1.21");
     }
     if (w.awakeSkill === "pair_boost" && (state.owned[w.id].lv || 1) >= 10) {
       total *= 3.8;
@@ -6210,6 +6233,8 @@ function defendWave() {
   const hasPanja = state.deck.some(s => s.weapon === "w_panjandrum");
   const hasOrochin = state.deck.some(s => s.god === "g_orochinchin");
   const hasHealthGear = state.deck.some(s => s.weapon === "w_healthgear");
+  const hasKawayagami = state.deck.some(s => s.god === "g_kawayagami");
+  const hasSomen = state.deck.some(s => s.weapon === "w_yotsuya_somen");
   const plName = escapeHtml(getPlayerName());
 
   const lines = [
@@ -6228,6 +6253,11 @@ function defendWave() {
     if (hasHealthGear) {
       specials.push(`「うわああああ！！ なんで<strong>${escapeHtml(gName)}</strong>が<strong>健康器具</strong>を最大出力でこっちに向けて構えているんだ！？ しかも妙なリズムでブゥンブゥン唸ってるぞ！！ うちの戦艦の装甲ボルトまで全部緩んで外れてきた！！ 変な意味で放送できない！！ 撤退ーッ！！」`);
     }
+  }
+  if (hasKawayagami && hasSomen) {
+    specials.push(`「やめろおおおおお！！ <strong>厠神</strong>と<strong>四谷の流しそうめん</strong>を同じ戦場に並べるなあああ！！ 衛生観念と放送コードがダブルで崩壊する！！ しかも雨樋から流れてくるのがただの水じゃないぞ！！ 銀河保健所を呼べーッ！！ 超光速撤退ーッ！！」`);
+  } else if (hasSomen) {
+    specials.push(`「うわああああ！！ <strong>${escapeHtml(gName)}</strong>が四谷の地下ライブハウスから持ってきた雨樋をこっちに向けて構えているぞ！！ なんだその『納涼（尿涼）流しそうめん』は！！ 絶対につゆじゃないだろそれ！！ 艦橋のモニターを全部消せ！！ 撤退ーッ！！」`);
   }
   if (hasPanja) {
     specials.push(`「やめろおおお！！ <strong>${escapeHtml(gName)}</strong>が<strong>パンジャンドラム</strong>に火をつけたぞ！！ どこに飛んでくるか計算できなくて逆に一番怖いんだわ！！ 逃げるぞーッ！！」`);
@@ -6280,8 +6310,18 @@ function defendWave() {
 // ============================================================
 const CHANGELOG = [
   {
-    ver: "v2.9",
+    ver: "v3.0",
     tag: "最新",
+    title: "『名もなき道祖神』対数カーブ調整＆伝説の★1大器晩成兵器『四谷の流しそうめん』降臨！（全101種）",
+    items: [
+      "日に数万歩以上歩くガチ勢の皆さまによる『名もなき道祖神』宇宙破壊インフレを受け、Lv.10覚醒スキルを累計歩数の対数（log10）カーブ乗算へバランス調整しました！（1万歩で×12.2倍・100万歩で×17.8倍と、歩くほどどこまでも伸びつつ他の★1大器晩成枠と綺麗に横並びで戦える健全仕様へ）",
+      "新規★1大器晩成・人類史兵器『四谷の流しそうめん』（現代兵器・東京／四谷）を実装！ 覚醒スキル『納涼（尿涼）の聖水循環』は解放している二人の絆称号の数 × 52% を乗算！",
+      "『厠神 × 四谷の流しそうめん』のペア編成で発動する隠し効果『🌊 禁断の納涼（尿涼）シナジー ×1.21』と、トンチキ王専用パニック台詞（単体＆厠神ペアの2種）を実装しました！"
+    ]
+  },
+  {
+    ver: "v2.9",
+    tag: "通院ボーナス",
     title: "『🏥 通院ボーナス（通常無料10連／★5率3倍SP10連）』新設＆セルフケアボーナスを召喚タブへ集約！",
     items: [
       "病院に行った頑張りを応援する『🏥 通院ボーナス』を新設！「🩺 軽く受診した！」で無料10連券、「💉 痛い処置・激待ち！（採血・歯医者・長時間待ちなど）」で★5率が3倍になるスペシャル10連券（通常枠★5 15%・10枠目★5 45%・全4プール対応）がもらえます",
@@ -7251,7 +7291,7 @@ function copyExpansionPrompt() {
     "- ★3（職能神・歴史武器）：66〜82",
     "- ★2（トリックスター・先史/珍兵器）：40〜46",
     "- ★1（超希少1%・大器晩成枠専用）：baseAtkを 3〜4 にし、必ず以下4項目を追加：",
-    '  "lateBloomer": true, "awakeSkill": "step_atk" または "god_count_mult" または "weapon_count_mult" または "all_dex_mult" または "pair_boost"（兵器専用）または "team_mult"（神様専用）,',
+    '  "lateBloomer": true, "awakeSkill": "step_atk" または "god_count_mult" または "weapon_count_mult" または "all_dex_mult" または "bond_count_mult" または "pair_boost"（兵器専用）または "team_mult"（神様専用）,',
     '  "awakeTitle": "スキル名", "awakeDesc": "【Lv.10覚醒】効果説明"',
     "",
     "■ 重複禁止（すでに収録済みのID・名前）",
